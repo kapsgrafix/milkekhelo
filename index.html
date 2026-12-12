@@ -650,6 +650,40 @@ html,body { height:100%; background:#1A1A2E; font-family:'Nunito Sans',sans-seri
 .home-wordmark-slot img { width:136px; height:auto; object-fit:contain; user-select:none; -webkit-user-drag:none; }
 .home-header .lang-toggle { justify-self:end; }
 
+/* ══ ANDROID APP STRIP (Play Store promo, Dec 2026) ══
+   Fixed top banner, Android devices only, hidden once tapped-through or
+   dismissed for the session. Sits above all screens (#launcher/#game/
+   #ty-game are siblings under <body>, each position:fixed;inset:0) so it
+   persists across navigation without any per-screen wiring. */
+#android-strip {
+  position:fixed; top:0; left:0; right:0; max-width:480px; margin:0 auto;
+  z-index:200;
+  display:none; align-items:center; gap:10px;
+  padding:8px 10px; padding-top:calc(8px + env(safe-area-inset-top,0px));
+  background:linear-gradient(180deg,#1f2a52 0%,#161f3f 100%);
+  border-bottom:1px solid rgba(255,255,255,.12);
+  box-shadow:0 2px 10px rgba(0,0,0,.35);
+}
+#android-strip.show { display:flex; animation:stripDown .3s ease; }
+@keyframes stripDown { from{ transform:translateY(-100%); } to{ transform:translateY(0); } }
+.app-strip-icon { width:30px; height:30px; border-radius:8px; flex-shrink:0; display:block; }
+.app-strip-text { flex:1; min-width:0; font-size:12px; font-weight:700; color:#fff; line-height:1.3; }
+.app-strip-btn {
+  flex-shrink:0; background:var(--cta-grad); color:var(--cta-text);
+  font-size:12px; font-weight:800; letter-spacing:.3px;
+  border:none; border-radius:50px; padding:7px 16px;
+  font-family:'Baloo 2',sans-serif; cursor:pointer;
+}
+.app-strip-close {
+  flex-shrink:0; width:24px; height:24px; border:none; background:transparent;
+  color:rgba(255,255,255,.55); font-size:18px; line-height:1; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+}
+/* push each screen's content below the strip while it's showing */
+body.has-strip #launcher,
+body.has-strip #game,
+body.has-strip #ty-game { padding-top:48px; }
+
 /* ══ FEATURED BANNER (Blocks Jodo promo) ══ */
 .featured-banner {
   width:100%; height:264px; border-radius:24px; position:relative;
@@ -902,6 +936,13 @@ html,body { height:100%; background:#1A1A2E; font-family:'Nunito Sans',sans-seri
 <body>
 <a href="#main-content" class="skip-link">Skip to content</a>
 <h1 class="sr-only">Mil ke Khelo — Free Party Games, Chess, Snakes &amp; Ladders, Block Puzzle and More Online Games</h1>
+
+<div id="android-strip" role="banner" aria-label="Get the MilkeKhelo Android app">
+  <img class="app-strip-icon" src="icon-192.png" alt="" width="30" height="30">
+  <div class="app-strip-text" id="app-strip-text">Get the MilkeKhelo app for Android</div>
+  <button class="app-strip-btn" id="app-strip-btn" onclick="openAppStrip()">GET</button>
+  <button class="app-strip-close" aria-label="Dismiss" onclick="dismissAppStrip(event)">&times;</button>
+</div>
 
 <!-- ══════════ LAUNCHER (3 slides) ══════════ -->
 <main id="main-content">
@@ -1166,6 +1207,7 @@ const CARDS = [
 document.addEventListener('DOMContentLoaded', function() {
   history.replaceState({ view: 'home' }, '');
   startHomeIdlePolish();
+  showAppStrip();
 
   // Back button — close any open game
   window.addEventListener('popstate', function(e) {
@@ -1215,6 +1257,37 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // ── LANGUAGE ──
 let lang = 'en';
+
+// ── ANDROID APP STRIP (Play Store promo) ──
+var PLAYSTORE_URL = 'https://play.google.com/store/apps/details?id=com.milkekhelo.app&pcampaignid=web_share';
+function isAndroid() { return /android/i.test(navigator.userAgent); }
+function appStripEligible() {
+  if (!isAndroid()) return false;
+  try {
+    if (localStorage.getItem('mkk-app-downloaded') === '1') return false;
+    if (sessionStorage.getItem('mkk-app-strip-hidden') === '1') return false;
+  } catch (e) {}
+  return true;
+}
+function showAppStrip() {
+  if (!appStripEligible()) return;
+  const el = document.getElementById('android-strip');
+  if (!el) return;
+  el.classList.add('show');
+  document.body.classList.add('has-strip');
+}
+function dismissAppStrip(e) {
+  if (e) e.stopPropagation();
+  document.getElementById('android-strip').classList.remove('show');
+  document.body.classList.remove('has-strip');
+  try { sessionStorage.setItem('mkk-app-strip-hidden', '1'); } catch (e) {}
+}
+function openAppStrip() {
+  try { localStorage.setItem('mkk-app-downloaded', '1'); } catch (e) {}
+  document.getElementById('android-strip').classList.remove('show');
+  document.body.classList.remove('has-strip');
+  window.open(PLAYSTORE_URL, '_blank');
+}
 
 function openMemoryGrid() {
   window.location.href = 'memorygrid.html';
@@ -1471,6 +1544,10 @@ document.querySelectorAll('.lb-en, #btn-en').forEach(e => e.classList.toggle('ac
   if (_el('banner-blocks-jodo-btn')) _el('banner-blocks-jodo-btn').textContent = hi ? 'अभी खेलें' : 'Play Now';
   if (_el('gc-title-party'))   _el('gc-title-party').textContent   = hi ? 'मिलकेखेलो पार्टी गेम्स' : 'MilkeKhelo Party Games';
   if (_el('gc-title-classic')) _el('gc-title-classic').textContent = hi ? 'क्लासिक खेल' : 'Classic Games';
+
+  // ── Android app strip ──
+  if (_el('app-strip-text')) _el('app-strip-text').textContent = hi ? 'एंड्रॉइड के लिए मिलकेखेलो ऐप पाएं' : 'Get the MilkeKhelo app for Android';
+  if (_el('app-strip-btn'))  _el('app-strip-btn').textContent  = hi ? 'पाएं' : 'GET';
 
   // ── HOME: game names transliterated to Devanagari (same sound) ──
   if (_el('gc-name-first')) _el('gc-name-first').textContent = hi ? 'फर्स्ट' : 'First';
