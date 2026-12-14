@@ -157,18 +157,19 @@
 }
 </script>
 
-<!-- ══ STRUCTURED DATA — Android app (early access APK) ══ -->
+<!-- ══ STRUCTURED DATA — Android app (Google Play) ══ -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "name": "Mil ke Khelo — Android App (Early Access)",
+  "name": "Mil ke Khelo — Android App",
   "operatingSystem": "ANDROID",
   "applicationCategory": "GameApplication",
-  "image": "https://milkekhelo.com/app-icon-192.png",
-  "downloadUrl": "https://milkekhelo.com/MilkeKhelo-App.apk",
-  "installUrl": "https://milkekhelo.com/MilkeKhelo-App.apk",
-  "description": "Early access Android app for Mil ke Khelo — the same free party games (First, Thank You, Steps & Slides and more) as a native Android install.",
+  "image": "https://milkekhelo.com/icon-192.png",
+  "url": "https://play.google.com/store/apps/details?id=com.milkekhelo.app",
+  "downloadUrl": "https://play.google.com/store/apps/details?id=com.milkekhelo.app",
+  "installUrl": "https://play.google.com/store/apps/details?id=com.milkekhelo.app",
+  "description": "The free Mil ke Khelo party games — First, Thank You, Snakes & Ladders, Memory Grid, Who's That, Chess and Blocks Jodo — as a native Android app on Google Play.",
   "isAccessibleForFree": true,
   "offers": {
     "@type": "Offer",
@@ -784,6 +785,10 @@ body.has-strip #ty-game { padding-top:48px; }
   column-gap:10px;
   width:100%;
 }
+/* plain, always-visible (no JS, no device check) link to the Play Store listing */
+.home-footer-link { width:100%; max-width:480px; text-align:center; padding:18px 16px 4px; flex-shrink:0; }
+.home-footer-link a { color:rgba(255,255,255,.5); font-size:13px; font-weight:700; text-decoration:underline; font-family:'Nunito Sans',sans-serif; }
+.home-footer-link a:active { color:rgba(255,255,255,.8); }
 .gc-cell {
   aspect-ratio:1 / 1;
   border-radius:16px;
@@ -1008,6 +1013,9 @@ body.has-strip #ty-game { padding-top:48px; }
     </div>
   </div>
 
+  <div class="home-footer-link">
+    <a href="https://play.google.com/store/apps/details?id=com.milkekhelo.app">Get MilkeKhelo on Google Play</a>
+  </div>
 
 </div><!-- /launcher -->
 
